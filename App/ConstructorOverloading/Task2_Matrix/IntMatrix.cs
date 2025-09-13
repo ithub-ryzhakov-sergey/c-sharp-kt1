@@ -1,36 +1,52 @@
-// Задача: Перегрузка конструкторов — IntMatrix
-// Реализуйте класс IntMatrix с перегруженными конструкторами согласно README.
-// Рекомендуется использовать цепочки конструкторов для устранения дублирования кода.
+namespace App.ConstructorOverloading.Task1_Point;
 
-namespace App.ConstructorOverloading.Task2_Matrix;
-
-public class IntMatrix
+public class Point2D
 {
-    // Размеры матрицы
-    public int RowCount { get; }
-    public int ColCount { get; }
+    // Координаты точки. Сделаны только для чтения снаружи.
+    public int X { get; private set; }
+    public int Y { get; private set; }
 
-    // Индексатор для проверки значений в тестах
-    public int this[int row, int col]
+    // Конструктор по умолчанию: (0,0)
+    public Point2D()
+        : this(0, 0)
     {
-        get => throw new NotImplementedException();
     }
 
-    // Конструктор (rows, cols) — заполняет нулями
-    public IntMatrix(int rows, int cols)
+    // Конструктор координат
+    public Point2D(int x, int y)
     {
-        throw new NotImplementedException();
+        X = x;
+        Y = y;
     }
 
-    // Конструктор из прямоугольного массива
-    public IntMatrix(int[,] data)
+    // Конструктор из строки "x;y" (пробелы допустимы)
+    public Point2D(string s)
     {
-        throw new NotImplementedException();
+        if (s == null)
+            throw new FormatException("Строка не может быть null.");
+
+        string trimmed = s.Trim();
+        if (string.IsNullOrEmpty(trimmed))
+            throw new FormatException("Пустая строка или только пробелы.");
+
+        string[] parts = trimmed.Split(';');
+        if (parts.Length != 2)
+            throw new FormatException($"Ожидается формат 'x;y', получено {parts.Length} частей.");
+
+        if (!int.TryParse(parts[0], out int x) || !int.TryParse(parts[1], out int y))
+            throw new FormatException($"Невозможно распарсить координаты из строки: '{s}'");
+
+        X = x;
+        Y = y;
     }
 
-    // Конструктор из ступенчатого массива (все строки должны быть одинаковой длины)
-    public IntMatrix(int[][] data)
+    // Конструктор копирования
+    public Point2D(Point2D other)
     {
-        throw new NotImplementedException();
+        if (other == null)
+            throw new ArgumentNullException(nameof(other), "Объект не может быть null.");
+
+        X = other.X;
+        Y = other.Y;
     }
 }
