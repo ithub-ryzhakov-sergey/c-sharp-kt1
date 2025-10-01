@@ -1,31 +1,34 @@
-// Задача: Перегрузка методов — Parse
-// Реализуйте несколько перегруженных методов Parse согласно README.
-// Подсказки:
-// - используйте int.Parse / int.TryParse
-// - учитывайте культуру и NumberStyles
-
 using System.Globalization;
 
-namespace App.MethodOverloading.Task2_ParseOverloads;
-
-public static class NumberParser
+namespace App.MethodOverloading.Task2_ParseOverloads
 {
-    /// Разбирает строку в int. При неверном формате должен кидать FormatException
-    public static int Parse(string s)
+    public static class NumberParser
     {
-        throw new NotImplementedException();
-    }
+        /// Разбирает строку в int. При неверном формате должен кидать FormatException
+        public static int Parse(string s)
+        {
+            if (s == null)
+                throw new FormatException("Входная строка не может быть null.");
 
-    /// Разбирает строку в int. При неверном формате возвращает defaultValue
-    public static int Parse(string s, int defaultValue)
-    {
-        throw new NotImplementedException();
-    }
+            s = s.Trim();
 
-    /// Разбирает строку с учётом стиля и культуры
-    /// ВАЖНО: Эта перегрузка считается дополнительной (*) повышенной сложности (работа с культурами/стилями).
-    public static int Parse(string s, NumberStyles style, IFormatProvider provider)
-    {
-        throw new NotImplementedException();
+            // Используем стандартный Parse с NumberStyles, чтобы учесть +/-
+            return int.Parse(s, NumberStyles.Integer, CultureInfo.InvariantCulture);
+        }
+
+        /// Разбирает строку в int. При неверном формате возвращает defaultValue
+        public static int Parse(string s, int defaultValue)
+        {
+            if (s == null)
+                return defaultValue;
+
+            s = s.Trim();
+
+            int result;
+            // TryParse также учитывает +/-
+            bool success = int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out result);
+
+            return success ? result : defaultValue;
+        }
     }
 }

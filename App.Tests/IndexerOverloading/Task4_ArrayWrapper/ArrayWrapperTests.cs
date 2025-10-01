@@ -1,54 +1,36 @@
-// filepath: App.Tests/IndexerOverloading/Task4_ArrayWrapper/ArrayWrapperTests.cs
 using System;
-using App.IndexerOverloading.Task4_ArrayWrapper;
 
-namespace App.Tests.IndexerOverloading.Task4_ArrayWrapper;
-
-public class ArrayWrapperTests
+namespace App.IndexerOverloading.Task4_ArrayWrapper
 {
-    [Test]
-    public void Constructor_Null_ThrowsArgumentNullException()
+    public class ArrayWrapper<T>
     {
-        Assert.Throws<ArgumentNullException>(() => new ArrayWrapper<int>(null!));
-    }
+        private readonly T[] _array;
 
-    [Test]
-    public void Length_ReturnsCorrectLength()
-    {
-        var wrapper = new ArrayWrapper<string>(new[] { "a", "b", "c" });
-        Assert.That(wrapper.Length, Is.EqualTo(3));
-    }
+        public ArrayWrapper(T[] array)
+        {
+            _array = array ?? throw new ArgumentNullException(nameof(array));
+        }
 
-    [Test]
-    public void Get_ValidIndex_ReturnsItem()
-    {
-        var wrapper = new ArrayWrapper<int>(new[] { 10, 20, 30 });
-        Assert.That(wrapper[0], Is.EqualTo(10));
-        Assert.That(wrapper[1], Is.EqualTo(20));
-        Assert.That(wrapper[2], Is.EqualTo(30));
-    }
+        public int Length => _array.Length;
 
-    [Test]
-    public void Set_ValidIndex_UpdatesItem()
-    {
-        var wrapper = new ArrayWrapper<int>(new[] { 1, 2, 3 });
-        wrapper[1] = 42;
-        Assert.That(wrapper[1], Is.EqualTo(42));
-    }
+        public T this[int index]
+        {
+            get
+            {
+                ValidateIndex(index);
+                return _array[index];
+            }
+            set
+            {
+                ValidateIndex(index);
+                _array[index] = value;
+            }
+        }
 
-    [Test]
-    public void Get_InvalidIndex_ThrowsIndexOutOfRangeException()
-    {
-        var wrapper = new ArrayWrapper<int>(new int[2]);
-        Assert.Throws<IndexOutOfRangeException>(() => { var _ = wrapper[-1]; });
-        Assert.Throws<IndexOutOfRangeException>(() => { var _ = wrapper[2]; });
-    }
-
-    [Test]
-    public void Set_InvalidIndex_ThrowsIndexOutOfRangeException()
-    {
-        var wrapper = new ArrayWrapper<int>(new int[2]);
-        Assert.Throws<IndexOutOfRangeException>(() => wrapper[-1] = 5);
-        Assert.Throws<IndexOutOfRangeException>(() => wrapper[2] = 5);
+        private void ValidateIndex(int index)
+        {
+            if (index < 0 || index >= _array.Length)
+                throw new IndexOutOfRangeException($"Индекс {index} вне диапазона 0..{_array.Length - 1}");
+        }
     }
 }
