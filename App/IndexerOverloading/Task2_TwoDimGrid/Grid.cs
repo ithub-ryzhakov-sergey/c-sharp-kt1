@@ -9,7 +9,8 @@ public readonly struct Cell
     public int Col { get; }
     public Cell(int row, int col)
     {
-        throw new NotImplementedException();
+        Row = row;
+        Col = col;
     }
 }
 
@@ -17,27 +18,56 @@ public class Grid<T>
 {
     public int Rows { get; }
     public int Cols { get; }
+    private readonly T[,] _data;
 
     public Grid(int rows, int cols)
     {
-        throw new NotImplementedException();
+        Rows = rows;
+        Cols = cols;
+        _data = new T[rows, cols];
     }
 
     public T this[int row, int col]
     {
-        get => throw new NotImplementedException();
-        set => throw new NotImplementedException();
+        get
+        {
+            if (row < 0 || row >= Rows || col < 0 || col >= Cols)
+                throw new IndexOutOfRangeException();
+            return _data[row, col];
+        }
+        set
+        {
+            if (row < 0 || row >= Rows || col < 0 || col >= Cols)
+                throw new IndexOutOfRangeException();
+            _data[row, col] = value;
+        }
     }
 
     public T this[Cell cell]
     {
-        get => throw new NotImplementedException();
-        set => throw new NotImplementedException();
+        get => this[cell.Row, cell.Col];
+        set => this[cell.Row, cell.Col] = value;
     }
 
     public T this[int index]
     {
-        get => throw new NotImplementedException();
-        set => throw new NotImplementedException();
+        get
+        {
+            if (index < 0 || index >= Rows * Cols)
+                throw new IndexOutOfRangeException();
+
+            int row = index / Cols;
+            int col = index % Cols;
+            return this[row, col];
+        }
+        set
+        {
+            if (index < 0 || index >= Rows * Cols)
+                throw new IndexOutOfRangeException();
+
+            int row = index / Cols;
+            int col = index % Cols;
+            this[row, col] = value;
+        }
     }
 }
