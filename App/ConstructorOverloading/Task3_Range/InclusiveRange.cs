@@ -1,6 +1,3 @@
-// Задача: Перегрузка конструкторов — InclusiveRange
-// Реализуйте класс InclusiveRange согласно README. Диапазон включительный.
-
 namespace App.ConstructorOverloading.Task3_Range;
 
 public class InclusiveRange
@@ -8,21 +5,36 @@ public class InclusiveRange
     public int Start { get; private set; }
     public int End { get; private set; }
 
-    // Конструктор (start, end)
     public InclusiveRange(int start, int end)
     {
-        throw new NotImplementedException();
+        if (start > end)
+            throw new ArgumentOutOfRangeException(nameof(end), "Start cannot be greater than end");
+
+        Start = start;
+        End = end;
     }
 
-    // Конструктор из строки "start..end"
     public InclusiveRange(string s)
     {
-        throw new NotImplementedException();
+        if (string.IsNullOrWhiteSpace(s))
+            throw new FormatException("Input string cannot be null or empty");
+
+        var parts = s.Split("..", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        if (parts.Length != 2)
+            throw new FormatException("Input string must contain exactly two parts separated by '..'");
+
+        if (!int.TryParse(parts[0], out int start) || !int.TryParse(parts[1], out int end))
+            throw new FormatException("Invalid number format");
+
+        if (start > end)
+            throw new ArgumentOutOfRangeException(nameof(end), "Start cannot be greater than end");
+
+        Start = start;
+        End = end;
     }
 
-    // Конструктор из одного числа
-    public InclusiveRange(int single)
+    public InclusiveRange(int single) : this(single, single)
     {
-        throw new NotImplementedException();
     }
 }

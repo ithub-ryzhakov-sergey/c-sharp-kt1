@@ -1,22 +1,42 @@
-// Задача: Перегрузка индексаторов — MultiKeyDictionary
-// Реализуйте два индексатора: по ключу и по паре (category, key).
-// При чтении отсутствующих ключей кидайте KeyNotFoundException.
+using System;
+using System.Collections.Generic;
 
-namespace App.IndexerOverloading.Task1_SimpleDictionary;
 
-public class MultiKeyDictionary
+namespace App.IndexerOverloading.Task1_SimpleDictionary
 {
-    // Индексатор по одному ключу
-    public int this[string key]
+    public class MultiKeyDictionary
     {
-        get => throw new NotImplementedException();
-        set => throw new NotImplementedException();
-    }
+        private readonly Dictionary<string, int> singleKeyDict = new();
+        private readonly Dictionary<(string category, string key), int> categoryKeyDict = new();
 
-    // Индексатор по категории и ключу
-    public int this[string category, string key]
-    {
-        get => throw new NotImplementedException();
-        set => throw new NotImplementedException();
+        public int this[string key]
+        {
+            get
+            {
+                if (!singleKeyDict.TryGetValue(key, out var value))
+                    throw new KeyNotFoundException($"Key '{key}' not found.");
+                return value;
+            }
+            set
+            {
+                singleKeyDict[key] = value;
+            }
+        }
+
+        public int this[string category, string key]
+        {
+            get
+            {
+                var compositeKey = (category, key);
+                if (!categoryKeyDict.TryGetValue(compositeKey, out var value))
+                    throw new KeyNotFoundException($"Key ('{category}', '{key}') not found.");
+                return value;
+            }
+            set
+            {
+                var compositeKey = (category, key);
+                categoryKeyDict[compositeKey] = value;
+            }
+        }
     }
 }
